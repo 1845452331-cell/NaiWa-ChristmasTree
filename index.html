@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Aurora Noël · 极光星环圣诞树</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <!-- Sky Wishing Star Floating Tooltip -->
+  <div id="wish-tooltip" class="wish-tooltip hidden">
+    <span class="wish-tooltip-badge">✦ 许愿星</span>
+    <p id="wish-tooltip-text"></p>
+    <span id="wish-tooltip-time" class="wish-tooltip-time"></span>
+  </div>
+
+  <!-- HUD Overlay -->
+  <div class="hud-layer">
+    <!-- Top Bar -->
+    <header class="hud-top">
+      <div class="brand-panel glass-card">
+        <div class="brand-row">
+          <span class="brand-spark">✺</span>
+          <span class="brand-sub">Aurora Noël · Velvet Edition</span>
+          <span id="focus-dim-badge" class="dim-badge hidden">柔光护眼已开启</span>
+        </div>
+        <h1 class="hero-title">Merry Christmas</h1>
+
+        <div class="countdown-row">
+          <div class="cd-unit"><span id="cd-days">29</span><small>天</small></div>
+          <span class="cd-sep">:</span>
+          <div class="cd-unit"><span id="cd-hours">08</span><small>时</small></div>
+          <span class="cd-sep">:</span>
+          <div class="cd-unit"><span id="cd-mins">47</span><small>分</small></div>
+          <span class="cd-sep">:</span>
+          <div class="cd-unit"><span id="cd-secs">52</span><small>秒</small></div>
+          <button id="btn-open-custom" class="pill-btn subtle-gold" title="自定义称呼、照片与拍立得背面留言">
+            ✎ 定制贺卡
+          </button>
+        </div>
+
+        <p id="greeting-line" class="greeting-line">致 特别的你：圣诞快乐，愿岁岁常欢愉 ✨</p>
+      </div>
+
+      <div class="top-actions">
+        <div class="telemetry-pill glass-pill">
+          <span class="dot-live"></span>
+          <span id="fps-readout">60 FPS</span>
+          <span class="sep-dot">·</span>
+          <span id="wish-count-readout">许愿星 3</span>
+        </div>
+
+        <div class="action-buttons-row">
+          <button id="btn-music" class="icon-pill glass-pill" title="八音盒背景旋律与极光呼吸律动">
+            <span id="music-icon">♪</span>
+            <span id="music-label">八音盒</span>
+          </button>
+          <button id="btn-wish" class="icon-pill glass-pill accent-gold" title="写下愿望，化作流星点亮圣诞树">
+            <span>✦</span>
+            <span>放飞许愿星</span>
+          </button>
+          <button id="btn-share" class="icon-pill glass-pill" title="生成专属祝福链接发给 TA">
+            <span>🔗</span>
+            <span>分享</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Center-Bottom Mode & Gallery Controls -->
+    <footer class="hud-bottom">
+      <div class="hint-left glass-pill">
+        <span id="control-hint-text">🖱 拖动旋转 · 滚轮缩放 &nbsp;·&nbsp; 🤏 捏住放大贺卡</span>
+      </div>
+
+      <div class="center-dock">
+        <!-- Context sub-toolbar for Gallery / Closeup -->
+        <div id="gallery-subbar" class="gallery-subbar glass-pill hidden">
+          <button id="btn-prev-card" class="mini-nav-btn" title="上一张 (←)">‹</button>
+          <span id="card-counter" class="card-counter">1 / 6</span>
+          <button id="btn-next-card" class="mini-nav-btn" title="下一张 (→)">›</button>
+          <span class="subbar-divider"></span>
+          <button id="btn-play-card" class="flip-btn">🎲 互动玩一玩</button>
+          <button id="btn-flip-card" class="flip-btn secondary">↻ 翻转背面留言</button>
+          <button id="btn-zoom-toggle" class="flip-btn secondary">🔍 放大特写</button>
+        </div>
+
+        <!-- Main 3-State Mode Switcher -->
+        <div class="mode-switcher glass-pill">
+          <button class="mode-btn active" data-mode="tree">
+            <span class="mode-icon">🎄</span>
+            <span>星光圣诞树</span>
+          </button>
+          <button class="mode-btn" data-mode="gallery">
+            <span class="mode-icon">✨</span>
+            <span>星云散开</span>
+          </button>
+          <button class="mode-btn" data-mode="closeup">
+            <span class="mode-icon">🖼️</span>
+            <span>贺卡特写</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Clean Gesture Status Pill + Optional Collapsible Camera Settings Drawer -->
+      <div class="gesture-dock">
+        <div id="camera-pip" class="camera-pip glass-card hidden">
+          <div class="pip-header">
+            <span id="gesture-detected-label">识别中：请伸出手掌</span>
+            <button id="btn-close-cam" class="pip-close" title="收起预览小窗（保持手势运行）">▾</button>
+          </div>
+          <div class="pip-cam-bar">
+            <select id="camera-select" class="camera-select" title="选择物理摄像头设备">
+              <option value="">正在检测摄像头设备...</option>
+            </select>
+          </div>
+          <div class="pip-video-wrap">
+            <video id="webcam-video" autoplay playsinline muted></video>
+            <canvas id="landmark-canvas"></canvas>
+          </div>
+          <div class="pip-legend">
+            <span>✊ 握拳聚合树</span>
+            <span>🖐️ 张手散星云</span>
+            <span>☝️ 平移慢旋转</span>
+            <span>🤏 捏住放大卡</span>
+          </div>
+        </div>
+
+        <div class="gesture-pill-group">
+          <button id="btn-gesture" class="gesture-pill glass-pill">
+            <span class="cam-dot" id="cam-dot"></span>
+            <span id="gesture-btn-text">📷 开启手势控制</span>
+          </button>
+          <button id="btn-pip-toggle" class="pip-toggle-pill glass-pill hidden" title="展开/收起摄像头切换与预览窗">
+            ⚙ 镜头 ▾
+          </button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Wishing Star Modal -->
+  <div id="modal-wish" class="modal-backdrop hidden">
+    <div class="modal-panel glass-card">
+      <div class="modal-header">
+        <h3>✦ 放飞一颗圣诞许愿星</h3>
+        <button class="modal-close" data-close="modal-wish">×</button>
+      </div>
+      <p class="modal-desc">写下一句心愿或祝福，它会化作暖金流星盘旋点亮圣诞树顶，并永远留在极光夜空中。</p>
+      <div class="form-group">
+        <label for="wish-input">你的圣诞愿望（最多 42 字）</label>
+        <input id="wish-input" type="text" maxlength="42" placeholder="例如：愿我们年年共看初雪，岁岁平安喜乐 ✨" />
+      </div>
+      <div class="form-group">
+        <label for="wish-author">署名（选填）</label>
+        <input id="wish-author" type="text" maxlength="16" placeholder="例如：一直陪着你的我" />
+      </div>
+      <div class="preset-chips">
+        <button type="button" class="chip-btn" data-wish="愿新的一年万事顺遂，眼里永远有星光 ✨">眼里有星光</button>
+        <button type="button" class="chip-btn" data-wish="愿每一个冬夜都有温暖相伴，圣诞快乐！">冬夜有温暖</button>
+        <button type="button" class="chip-btn" data-wish="希望明年也能和你一起看雪、拆礼物 🎄">一起看初雪</button>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-ghost" data-close="modal-wish">取消</button>
+        <button id="btn-submit-wish" class="btn-gold">✦ 点亮并放飞</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Customize Greeting & Polaroid Cards Drawer -->
+  <div id="drawer-custom" class="drawer-backdrop hidden">
+    <aside class="drawer-panel glass-card">
+      <div class="modal-header">
+        <h3>✎ 定制专属极光贺卡</h3>
+        <button class="modal-close" data-close="drawer-custom">×</button>
+      </div>
+
+      <div class="drawer-scroll">
+        <section class="drawer-section">
+          <h4>1. 收件人与祝福语</h4>
+          <div class="form-group">
+            <label for="input-recipient">TA 的昵称</label>
+            <input id="input-recipient" type="text" maxlength="20" placeholder="例如：奶蛙 / 小林" />
+          </div>
+          <div class="form-group">
+            <label for="input-greeting">副标题祝福语</label>
+            <input id="input-greeting" type="text" maxlength="45" placeholder="例如：圣诞快乐，愿岁岁常欢愉 ✨" />
+          </div>
+        </section>
+
+        <section class="drawer-section">
+          <div class="section-head-flex">
+            <h4>2. 双面拍立得记忆卡片</h4>
+            <label class="upload-add-btn">
+              + 上传新照片
+              <input id="input-add-photo" type="file" accept="image/*" multiple hidden />
+            </label>
+          </div>
+          <p class="section-tip">每张拍立得正面展示照片与标题，背面展示手写风专属留言（特写点击“翻转”即可看到）。</p>
+          <div id="cards-editor-list" class="cards-editor-list"></div>
+        </section>
+
+        <section class="drawer-section">
+          <h4>3. 自定义背景音乐（选填）</h4>
+          <label class="upload-music-box">
+            <span>🎵 上传本地 MP3 替换内置八音盒</span>
+            <input id="input-custom-audio" type="file" accept="audio/*" hidden />
+          </label>
+        </section>
+      </div>
+
+      <div class="drawer-footer">
+        <button id="btn-reset-defaults" class="btn-ghost">恢复默认</button>
+        <button id="btn-save-custom" class="btn-gold">保存并应用</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
