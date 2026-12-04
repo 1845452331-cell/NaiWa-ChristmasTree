@@ -60,10 +60,10 @@ export function createGestureController({
     if (handLandmarker) return handLandmarker;
     statusLabelEl.textContent = '正在加载本地手势模型...';
 
-    // 100% relative/base-aware local WASM & model URLs so GitHub Pages subpaths (/repo-name/) work seamlessly!
+    // 100% relative/base-aware flat local WASM & model URLs so both localhost and GitHub Pages work seamlessly!
     const baseHref = new URL(import.meta.env.BASE_URL || './', window.location.href).href;
-    const localWasmBase = new URL('wasm', baseHref).href;
-    const localModelUrl = new URL('models/hand_landmarker.task', baseHref).href;
+    const localWasmBase = baseHref.replace(/\/$/, '');
+    const localModelUrl = new URL('hand_landmarker.task', baseHref).href;
 
     let vision;
     try {

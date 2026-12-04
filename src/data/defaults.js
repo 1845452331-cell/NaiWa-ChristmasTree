@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-const STORAGE_KEY = 'aurora_noel_naiwa_v6';
+const STORAGE_KEY = 'aurora_noel_naiwa_v7';
 const WISH_STORAGE_KEY = 'aurora_noel_wishes_v1';
 const ASSET_BASE = import.meta.env.BASE_URL || './';
 
@@ -24,7 +24,7 @@ export function getDefaultState() {
       gameType: 'scratch',
       actionLabel: '🎲 一键刮开/换新签',
       note: '换上整套圣诞老人装的奶蛙藏在金箔后面给你派大奖啦！愿你新的一年拆开的每一份盲盒都是特等奖！',
-      image: `${ASSET_BASE}cards/naiwa_2.png`
+      image: `${ASSET_BASE}naiwa_2.png`
     },
     {
       id: 'c2',
@@ -33,7 +33,7 @@ export function getDefaultState() {
       gameType: 'poke',
       actionLabel: '🐸 戳一戳攒快乐',
       note: '全网呼叫奶家人！不开心的时候就戳一戳圣诞帽奶蛙的圆肚皮，连戳 10 下还能召唤尊贵皇冠，专治一切烦恼！',
-      image: `${ASSET_BASE}cards/naiwa_1.png`
+      image: `${ASSET_BASE}naiwa_1.png`
     },
     {
       id: 'c3',
@@ -42,7 +42,7 @@ export function getDefaultState() {
       gameType: 'snowglobe',
       actionLabel: '🔔 敲响圣诞风铃',
       note: '十只正版抱臂奶蛙叠成的发光圣诞树！拨动里面的雪花、敲响上方的五音金铃铛，把冬夜好运全都摇出来～',
-      image: `${ASSET_BASE}cards/naiwa_6.png`
+      image: `${ASSET_BASE}naiwa_6.png`
     },
     {
       id: 'c4',
@@ -51,7 +51,7 @@ export function getDefaultState() {
       gameType: 'slot',
       actionLabel: '🎰 摇出新年词条',
       note: '程序员用代码写的平安夜好运编译器：愿你新的一年每一次运行都一次跑通，0 Bug、发量浓密、钱包鼓鼓！',
-      image: `${ASSET_BASE}cards/naiwa_3.png`
+      image: `${ASSET_BASE}naiwa_3.png`
     },
     {
       id: 'c5',
@@ -60,7 +60,7 @@ export function getDefaultState() {
       gameType: 'photo',
       actionLabel: '✨ 撒花祝福',
       note: '暗号确认成功：收到这棵圣诞树的都是尊贵的奶家人！愿永远有好朋友陪你一起疯、一起仰天大笑！',
-      image: `${ASSET_BASE}cards/naiwa_5.png`
+      image: `${ASSET_BASE}naiwa_5.png`
     },
     {
       id: 'c6',
@@ -70,7 +70,7 @@ export function getDefaultState() {
       mode: 'code_overlay',
       actionLabel: '✨ 撒花祝福',
       note: '别人送苹果，我用 Three.js 代码为你种下整片极光星海与开心躺平的圣诞奶蛙：圣诞快乐，岁岁常欢愉！',
-      image: `${ASSET_BASE}cards/naiwa_4.png`
+      image: `${ASSET_BASE}naiwa_4.png`
     }
   ];
 
