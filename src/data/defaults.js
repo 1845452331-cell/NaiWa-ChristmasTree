@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-const STORAGE_KEY = 'aurora_noel_naiwa_v7';
+const STORAGE_KEY = 'aurora_noel_naiwa_v8';
 const WISH_STORAGE_KEY = 'aurora_noel_wishes_v1';
 const ASSET_BASE = import.meta.env.BASE_URL || './';
 
@@ -71,6 +71,60 @@ export function getDefaultState() {
       actionLabel: '✨ 撒花祝福',
       note: '别人送苹果，我用 Three.js 代码为你种下整片极光星海与开心躺平的圣诞奶蛙：圣诞快乐，岁岁常欢愉！',
       image: `${ASSET_BASE}naiwa_4.png`
+    },
+    {
+      id: 'c7',
+      title: '吐舌比心 · 圣诞甜心蛙',
+      date: '#奶蛙 #比心',
+      gameType: 'poke',
+      actionLabel: '💛 戳一戳比心',
+      note: '圣诞快乐！双手比个大大的爱心送给你，愿你新的一年被温柔与偏爱紧紧包围～',
+      image: `${ASSET_BASE}naiwa_7.png`
+    },
+    {
+      id: 'c8',
+      title: '单手比心 · 乖巧奶蛙',
+      date: '#奶蛙 #奶家人',
+      gameType: 'photo',
+      actionLabel: '✨ 接收小心心',
+      note: '轻轻比个小心心！不管今天忙不忙，都要记得照顾好自己、按时吃饭睡觉呀！',
+      image: `${ASSET_BASE}naiwa_8.png`
+    },
+    {
+      id: 'c9',
+      title: '抱头震惊 · Bug怎么又来了',
+      date: '#代码 #奶蛙表情包',
+      gameType: 'poke',
+      actionLabel: '🤯 戳我冷静一下',
+      note: '什么？！圣诞节还要改需求？！快戳两下奶蛙冷静冷静——祝你永远 0 Bug 准时下班！',
+      image: `${ASSET_BASE}naiwa_9.png`
+    },
+    {
+      id: 'c10',
+      title: '炫奶茶蛙 · 冬日快乐水',
+      date: '#奶蛙 #干杯',
+      gameType: 'photo',
+      actionLabel: '🧋 一起喝奶茶',
+      note: '天冷了就要喝热乎乎的珍珠奶茶！干了这杯冬日快乐水，烦恼全部随风吹散～',
+      image: `${ASSET_BASE}naiwa_10.png`
+    },
+    {
+      id: 'c11',
+      title: '鼓腮不屑 · 奶蛙大佬凝视',
+      date: '#奶蛙 #显眼包',
+      gameType: 'poke',
+      actionLabel: '😏 戳破鼓鼓腮帮',
+      note: '哼，谁要是敢惹尊贵的奶家人不开心，本蛙就这样盯着他！快戳戳腮帮消消气～',
+      image: `${ASSET_BASE}naiwa_11.png`
+    },
+    {
+      id: 'c12',
+      title: '圣光降临 · 天使奶蛙守护',
+      date: '#奶家人 #平安夜守护',
+      gameType: 'photo',
+      actionLabel: '🕊️ 领取天使祝福',
+      note: '平安夜圣光降临！天使奶蛙张开金色翅膀守护你一整年平安顺遂、万事胜意！',
+      image: `${ASSET_BASE}naiwa_12.png`
     }
   ];
 
