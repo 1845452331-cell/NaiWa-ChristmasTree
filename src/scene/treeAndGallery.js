@@ -479,14 +479,13 @@ export function createTreeAndGallery(scene, renderer, initialState, audioCallbac
     const baseR = 1.4 + (i % 3) * 0.54;
     const treePos = new THREE.Vector3(Math.cos(angle) * baseR, -3.52 + h * 0.5, Math.sin(angle) * baseR);
 
-    // Evenly spaced along 2 harmonious inclined orbital rings!
+    // Evenly spaced along 2 harmonious inclined orbital rings (always safely above snow floor!)
     const ringTier = i % 2;
-    const orbitR = ringTier === 0 ? 5.8 : 8.9;
+    const orbitR = ringTier === 0 ? 6.0 : 9.0;
     const orbitA = (Math.floor(i / 2) / 14) * Math.PI * 2 + ringTier * 0.22;
-    let gx = Math.cos(orbitA) * orbitR * 1.16;
-    let gy = Math.sin(orbitA + ringTier * 1.5) * 1.9 + (ringTier === 0 ? -0.8 : 1.1);
-    let gz = Math.sin(orbitA) * orbitR - 1.0;
-    if (gz > 3.8 && Math.abs(gx) < 2.5) gz = -gz - 1.5;
+    const gx = Math.cos(orbitA) * orbitR * 1.16;
+    const gy = Math.max(-2.1, Math.sin(orbitA + ringTier * 1.5) * 1.6 + (ringTier === 0 ? -0.35 : 1.15));
+    const gz = Math.sin(orbitA) * orbitR - 1.2;
 
     gGroup.position.copy(treePos);
     galaxyGroup.add(gGroup);
@@ -515,18 +514,17 @@ export function createTreeAndGallery(scene, renderer, initialState, audioCallbac
 
     const u = (i + 0.5) / 40;
     const ty = -3.0 + u * 6.4;
-    const tr = (1.0 - (ty + 3.4) / 7.4) * 2.75;
+    const tr = (1.0 - (ty + 3.4) / 7.4) * 2.55;
     const tAngle = i * GOLDEN_ANGLE;
     const treePos = new THREE.Vector3(Math.cos(tAngle) * tr, ty, Math.sin(tAngle) * tr);
 
-    // Uniform Fibonacci sphere placement for baubles too!
-    const fy = -0.35 + (i / 40) * 1.25;
+    // Uniform Fibonacci sphere placement for baubles (safely above snow floor!)
+    const fy = -0.25 + (i / 40) * 1.15;
     const rAtY = Math.sqrt(Math.max(0.05, 1.0 - fy * fy));
-    const bR = 7.2 + (i % 3) * 1.8;
-    let gx = Math.cos(tAngle) * rAtY * bR * 1.2;
-    let gy = fy * bR * 0.72 + 0.5;
-    let gz = Math.sin(tAngle) * rAtY * bR - 1.0;
-    if (gz > 3.8 && Math.abs(gx) < 2.4) gz = -gz - 1.5;
+    const bR = 7.4 + (i % 3) * 1.7;
+    const gx = Math.cos(tAngle) * rAtY * bR * 1.2;
+    const gy = Math.max(-2.1, fy * bR * 0.68 + 0.65);
+    const gz = Math.sin(tAngle) * rAtY * bR - 1.2;
 
     bauble.position.copy(treePos);
     galaxyGroup.add(bauble);
@@ -638,9 +636,9 @@ export function createTreeAndGallery(scene, renderer, initialState, audioCallbac
       const treeY = -1.65 + (idx / Math.max(count - 1, 1)) * 3.5;
       const treeR = (1.0 - (treeY + 3.4) / 7.3) * 2.85 + 1.35;
 
-      // Evenly spaced orbital ring in Scattered mode
-      const galR = 5.2;
-      const galY = -0.6 + Math.sin(idx * 1.4) * 0.85;
+      // Staggered orbital ring in Scattered mode (alternating radii & heights so cards never touch!)
+      const galR = 5.6 + (idx % 3) * 0.95;
+      const galY = -0.85 + ((idx % 4) * 0.68);
 
       group.scale.setScalar(0.22);
       group.position.set(Math.cos(angle) * treeR, treeY, Math.sin(angle) * treeR);
@@ -805,9 +803,38 @@ export function createTreeAndGallery(scene, renderer, initialState, audioCallbac
     topHaloMat.opacity = 0.68 + starPulse * 0.16;
 
     const midLift = Math.sin(smoothMorph * Math.PI) * 1.15;
+    const rotY = galaxyGroup.rotation.y;
+    const cosR = Math.cos(rotY);
+    const sinR = Math.sin(rotY);
+
     for (const prop of spaceProps) {
       prop.mesh.position.lerpVectors(prop.treePos, prop.galPos, smoothMorph);
       prop.mesh.position.y += midLift * 0.55 + Math.sin(elapsed * 0.7 + prop.phase) * 0.10 * smoothMorph;
+
+      // Dynamic world-space safe-zone repulsion around active foreground card (eliminates ALL clipping!)
+      if (smoothMorph > 0.08 && mode !== 'tree') {
+        const lx = prop.mesh.position.x;
+        const lz = prop.mesh.position.z;
+        // Local -> World X/Z (Three.js Y-rotation: wx = x*cos + z*sin, wz = -x*sin + z*cos)
+        let wx = lx * cosR + lz * sinR;
+        let wz = -lx * sinR + lz * cosR;
+        const wy = prop.mesh.position.y;
+
+        if (wz > 1.2 && Math.abs(wx) < 2.75 && wy > -1.85 && wy < 2.25) {
+          const pushSign = wx >= 0 ? 1 : -1;
+          const targetWx = pushSign * 2.85;
+          const targetWz = Math.min(wz, 1.35);
+          wx = THREE.MathUtils.lerp(wx, targetWx, smoothMorph);
+          wz = THREE.MathUtils.lerp(wz, targetWz, smoothMorph);
+          // World -> Local X/Z
+          prop.mesh.position.x = wx * cosR - wz * sinR;
+          prop.mesh.position.z = wx * sinR + wz * cosR;
+        }
+        // Never sink into snow/lake floor
+        if (prop.mesh.position.y < -2.35) {
+          prop.mesh.position.y = -2.35;
+        }
+      }
 
       if (smoothMorph > 0.02) {
         prop.mesh.rotation.x = THREE.MathUtils.lerp(0, elapsed * prop.tumbleSpeed.x + prop.phase, smoothMorph);
@@ -831,11 +858,15 @@ export function createTreeAndGallery(scene, renderer, initialState, audioCallbac
         Math.sin(treeAngle) * entry.treeR
       );
 
-      const galPos = new THREE.Vector3(
-        Math.cos(treeAngle) * entry.galR,
-        entry.galY + Math.sin(elapsed * 0.65 + idx * 1.4) * 0.10,
-        Math.sin(treeAngle) * entry.galR - 0.8
-      );
+      // Background orbital slot with safe exclusion corridor around active center card!
+      let gx = Math.cos(treeAngle) * entry.galR * 1.12;
+      let gy = entry.galY + Math.sin(elapsed * 0.65 + idx * 1.4) * 0.10;
+      let gz = Math.sin(treeAngle) * entry.galR - 1.4;
+      if (gz > 1.1 && Math.abs(gx) < 2.85) {
+        gx = (gx >= 0 ? 1 : -1) * 2.95;
+        gz = Math.min(gz, 1.25);
+      }
+      const galPos = new THREE.Vector3(gx, gy, gz);
 
       let targetPos = treePos;
       let targetScale = 0.22;
